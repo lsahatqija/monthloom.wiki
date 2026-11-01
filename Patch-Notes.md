@@ -2,6 +2,7 @@
 
 Every push to `main` is recorded here after its automated checks finish, newest first.
 
+- [2026-11-01 · 2ac6bde](Patch-20261101T083106Z-2ac6bde)
 - [2026-10-30 · d3bb8cc](Patch-20261030T101702Z-d3bb8cc)
 - [2026-10-29 · a74fa9a](Patch-20261029T081747Z-a74fa9a)
 - [2026-10-29 · b3ed000](Patch-20261029T070710Z-b3ed000)
