@@ -21,4 +21,4 @@ organization-specific and must be addressed before relying on the service for ir
   configuration is provided.
 
 See [`deployment-hetzner.md`](Deployment) for the implemented topology and launch
-runbook, and [`server-logging.md`](server-logging.md) for log operations and privacy boundaries.
+runbook, and [`server-logging.md`](Server-Logging) for log operations and privacy boundaries.
