@@ -251,6 +251,47 @@ volume while the API is stopped. Never test a restore over the live volumes.
 
 ## 7. Automatic releases and rollback
 
+### Repair missing recurring transactions
+
+Take a fresh backup. Before deploying the recurring-transaction materialization fix, run this
+read-only preflight query with `psql`; it must return no rows before the unique-index migration is
+applied:
+
+```sql
+SELECT 'expenses' AS transaction_kind, recurrence_id, date, COUNT(*)
+FROM expenses
+WHERE recurrence_id IS NOT NULL
+GROUP BY recurrence_id, date
+HAVING COUNT(*) > 1
+UNION ALL
+SELECT 'incomes', recurrence_id, date, COUNT(*)
+FROM incomes
+WHERE recurrence_id IS NOT NULL
+GROUP BY recurrence_id, date
+HAVING COUNT(*) > 1;
+```
+
+If it finds duplicates, reconcile them before applying migration
+`0028_recurrence_date_uniqueness`. After release, normal transaction reads can already restore
+missing occurrences for active households. The command below previews the remaining repair:
+
+```bash
+docker compose --env-file .env.production -f compose.production.local.yml exec api \
+  node dist/infrastructure/database/backfill-recurring-transactions.js
+```
+
+Review the JSON summary, then apply the same calculation through the reported UTC date:
+
+```bash
+docker compose --env-file .env.production -f compose.production.local.yml exec api \
+  node dist/infrastructure/database/backfill-recurring-transactions.js --apply --through=YYYY-MM-DD
+```
+
+Run the dry-run command again; `planned` must be `0`. The operation processes one household at a
+time and is idempotent, so it can be restarted safely. Use `--household=<uuid>` to repair or verify
+one household only. Do not use a future `--through` date: it would realize transactions before
+they are due.
+
 Set `IMAGE_TAG=latest` in `.env.production`. Once the first deployment is healthy, install the
 systemd timer:
 
